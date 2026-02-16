@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 · BY PRIYANSH</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0c0a12;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(160, 50, 255, 0.18) 0%, transparent 35%),
+                radial-gradient(circle at 90% 70%, rgba(200, 70, 255, 0.15) 0%, transparent 40%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.2rem;
+        }
+
+        /* MAIN GLASS CARD */
+        .controller {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(14, 8, 24, 0.65);
+            backdrop-filter: blur(18px) saturate(200%);
+            -webkit-backdrop-filter: blur(18px) saturate(200%);
+            border: 1px solid rgba(180, 90, 255, 0.35);
+            border-radius: 3rem;
+            padding: 2rem 2rem 2.5rem;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(210, 130, 255, 0.2) inset,
+                        0 0 40px #9147ff66;
+        }
+
+        /* ----- HEADER WITH CREDIT (PRIYANSH) ----- */
+        .credit-header {
+            text-align: center;
+            margin-bottom: 1.8rem;
+            position: relative;
+        }
+
+        .credit-header .small-glow {
+            font-size: 1rem;
+            letter-spacing: 3px;
+            color: #bda0ff;
+            text-transform: uppercase;
+            background: rgba(75, 30, 120, 0.4);
+            display: inline-block;
+            padding: 0.25rem 1.8rem;
+            border-radius: 40px;
+            border: 1px solid #a449ff;
+            box-shadow: 0 0 15px #c26eff;
+            backdrop-filter: blur(4px);
+            margin-bottom: 0.5rem;
+        }
+
+        .credit-header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(145deg, #edccff, #c58cff, #b569ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 12px #c277ff, 0 0 30px #a249f0;
+            line-height: 1.2;
+        }
+
+        .credit-header h1 span {
+            font-size: 2rem;
+            background: none;
+            text-shadow: 0 0 20px #da9eff;
+        }
+
+        .credit-header .priyansh-tag {
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: #dbb5ff;
+            background: rgba(20, 5, 40, 0.7);
+            display: inline-block;
+            padding: 0.3rem 2rem;
+            border-radius: 40px;
+            border: 1px solid #b05eff;
+            box-shadow: 0 0 16px #b159ff;
+            margin-top: 0.5rem;
+            backdrop-filter: blur(5px);
+        }
+
+        /* connection chips */
+        .connection-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: center;
+            margin: 1.5rem 0 1.8rem;
+        }
+
+        .conn-chip {
+            background: rgba(33, 12, 56, 0.8);
+            border: 1px solid #b259ff;
+            border-radius: 40px;
+            padding: 0.6rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #e9cdff;
+            box-shadow: 0 0 10px #a144f0, inset 0 0 6px #ffffff30;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(4px);
+        }
+
+        .conn-chip.active {
+            background: #722ed1;
+            border-color: #f0c4ff;
+            color: white;
+            box-shadow: 0 0 24px #c080ff;
+        }
+
+        .conn-chip .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #50fa7b;
+            box-shadow: 0 0 12px #32ff7b;
+            display: inline-block;
+        }
+
+        .conn-chip .dot.off {
+            background: #5a4a6b;
+            box-shadow: none;
+        }
+
+        /* ----- 5-WAY NAVIGATION + WINDOW STACK ----- */
+        .nav-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0.5rem 0 1.8rem;
+        }
+
+        .direction-pad {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .dir-row {
+            display: flex;
+            gap: 1.3rem;
+            justify-content: center;
+        }
+
+        .neon-purple-btn {
+            background: rgba(17, 5, 32, 0.8);
+            border: 2px solid #bc6eff;
+            border-radius: 3rem;
+            width: 85px;
+            height: 85px;
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: #f3e2ff;
+            text-shadow: 0 0 14px #d59cff, 0 0 30px #aa47ff;
+            box-shadow: 0 0 20px #b653ff, 0 6px 12px #00000080, inset 0 0 10px #ffffff50;
+            cursor: pointer;
+            transition: 0.06s linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .neon-purple-btn.square {
+            width: 110px;
+            font-size: 1.9rem;
+        }
+
+        .neon-purple-btn:active {
+            transform: scale(0.92);
+            background: #5f2ba3;
+            border-color: #f2b5ff;
+            box-shadow: 0 0 40px #dd99ff, 0 0 60px #b341ff;
+        }
+
+        .window-indicator {
+            background: #13091f;
+            border-radius: 60px;
+            padding: 0.7rem 2rem;
+            margin: 1.8rem 0 0.5rem;
+            border: 1.5px solid #b35eff;
+            box-shadow: 0 0 26px #c273ff;
+            width: fit-content;
+        }
+
+        .window-indicator .stack-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #e6befb;
+            text-shadow: 0 0 6px #b56aff;
+        }
+
+        .window-indicator .badge {
+            background: #441d73;
+            border-radius: 40px;
+            padding: 0.2rem 1rem;
+            margin-left: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #f1cbff;
+            border: 1px solid #c481ff;
+        }
+
+        /* ----- LOG TERMINALS (dual) ----- */
+        .terminal-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1.8rem 0 1.5rem;
+        }
+
+        .terminal {
+            background: #0b0316;
+            border: 1px solid #a151f0;
+            border-radius: 1.8rem;
+            padding: 1.2rem 1.5rem;
+            box-shadow: inset 0 0 20px #2e104b, 0 0 20px #932aff4d;
+        }
+
+        .terminal-header {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 0.7rem;
+            color: #b77eff;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .terminal-header .icon {
+            font-size: 1.4rem;
+        }
+
+        .terminal-content {
+            min-height: 60px;
+            max-height: 90px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: #d8b6ff;
+            background: #050108;
+            padding: 0.8rem 1rem;
+            border-radius: 1.2rem;
+            border: 1px solid #632f9e;
+            scroll-behavior: smooth;
+            line-height: 1.5;
+        }
+
+        .terminal-content div {
+            border-bottom: 1px dashed #511f8a;
+            padding: 0.2rem 0;
+        }
+
+        .small-note {
+            color: #ab7bdd;
+            margin-top: 0.4rem;
+            font-size: 0.8rem;
+            text-align: right;
+        }
+
+        /* footer again CREDIT */
+        .signature {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #c598ff;
+            border-top: 1px solid #5f2d99;
+            padding-top: 1.2rem;
+            background: linear-gradient(90deg, transparent, #ab46ff20, transparent);
+            text-shadow: 0 0 8px #c277ff;
+        }
+
+        .signature strong {
+            font-weight: 700;
+            color: #edbaff;
+            font-size: 1.4rem;
+        }
+
+        /* simulated log */
+        .log-entry {
+            color: #cfb3ff;
+        }
+
+        /* responsiveness */
+        @media (max-width: 500px) {
+            .controller { padding: 1.5rem; }
+            .credit-header h1 { font-size: 2rem; }
+            .neon-purple-btn { width: 70px; height: 70px; font-size: 2rem; }
+            .neon-purple-btn.square { width: 90px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="controller">
+        <!-- CREDIT SHOW: CREATED BY PRIYANSH (double) -->
+        <div class="credit-header">
+            <div class="small-glow">⚡ NEON DASH ⚡</div>
+            <h1>ESP32 CONTROLLER<br><span>BY PRIYANSH</span></h1>
+            <div class="priyansh-tag">✨ CREATED BY PRIYANSH ✨</div>
+        </div>
+
+        <!-- Connection status (WiFi + BLE) -->
+        <div class="connection-row">
+            <div class="conn-chip" id="wifiChip">
+                <span class="dot"></span> WiFi · connected
+            </div>
+            <div class="conn-chip" id="bleChip">
+                <span class="dot"></span> BLE · paired
+            </div>
+            <div class="conn-chip" id="appChip">
+                <span class="dot"></span> APP · connected
+            </div>
+        </div>
+
+        <!-- MAIN CONTROL GRID + WINDOW STACK (like 1st window, 2nd window ..) -->
+        <div class="nav-area">
+            <div class="direction-pad">
+                <div class="dir-row">
+                    <button class="neon-purple-btn" id="btnUp">▲</button>
+                </div>
+                <div class="dir-row">
+                    <button class="neon-purple-btn" id="btnLeft">◀</button>
+                    <button class="neon-purple-btn square" id="btnBack">↩ BACK</button>
+                    <button class="neon-purple-btn" id="btnRight">▶</button>
+                </div>
+                <div class="dir-row">
+                    <button class="neon-purple-btn" id="btnDown">▼</button>
+                    <button class="neon-purple-btn" id="btnDownBack">⤓ DOWN BACK</button>
+                </div>
+                <!-- extra window navigation: open/close -->
+                <div class="dir-row" style="margin-top: 0.5rem;">
+                    <button class="neon-purple-btn square" id="btnOpenWin">↗ WINDOW 2</button>
+                    <button class="neon-purple-btn square" id="btnCloseWin">✕ CLOSE → WIN 1</button>
+                </div>
+            </div>
+
+            <!-- Window stack display -->
+            <div class="window-indicator" id="windowIndicator">
+                <span class="stack-text">📂 WINDOW STACK</span>
+                <span class="badge" id="windowBadge">[ 1 ]</span>
+            </div>
+        </div>
+
+        <!-- DOUBLE TERMINAL: 1) connection & app log, 2) ESP32 processing log -->
+        <div class="terminal-section">
+            <div class="terminal">
+                <div class="terminal-header">
+                    <span class="icon">📡</span> APP / CONNECTION LOG
+                </div>
+                <div class="terminal-content" id="appTerminal">
+                    <div>⚡ APP connected (WiFi + BLE)</div>
+                    <div>📱 Web interface ready</div>
+                    <div>🔄 ESP32 handshake OK</div>
+                </div>
+                <div class="small-note">last 3 entries</div>
+            </div>
+            <div class="terminal">
+                <div class="terminal-header">
+                    <span class="icon">⚙️</span> ESP32 PROCESSING LOG
+                </div>
+                <div class="terminal-content" id="espTerminal">
+                    <div>🟢 [CORE] Freq 240MHz</div>
+                    <div>🔵 [BLE] GATT service running</div>
+                    <div>🟠 [DISPLAY] buffer updated</div>
+                </div>
+                <div class="small-note">internal tasks • priyansh</div>
+            </div>
+        </div>
+
+        <!-- FINAL CREDIT AGAIN (as text) -->
+        <div class="signature">
+            ⚡ CREATED BY <strong>PRIYANSH</strong> ⚡
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---- window stack simulation ----
+            let currentStack = [1];   // start with window 1
+            const badge = document.getElementById('windowBadge');
+            const appTerminalDiv = document.getElementById('appTerminal');
+            const espTerminalDiv = document.getElementById('espTerminal');
+
+            // helper to add log to either terminal
+            function addAppLog(message) {
+                const entry = document.createElement('div');
+                entry.textContent = message;
+                entry.style.color = '#c8a5ff';
+                appTerminalDiv.appendChild(entry);
+                appTerminalDiv.scrollTop = appTerminalDiv.scrollHeight;
+                // keep last 7 visible (remove oldest if > 8)
+                if (appTerminalDiv.children.length > 6) {
+                    appTerminalDiv.removeChild(appTerminalDiv.children[0]);
+                }
+            }
+
+            function addEspLog(message) {
+                const entry = document.createElement('div');
+                entry.textContent = message;
+                espTerminalDiv.appendChild(entry);
+                espTerminalDiv.scrollTop = espTerminalDiv.scrollHeight;
+                if (espTerminalDiv.children.length > 6) {
+                    espTerminalDiv.removeChild(espTerminalDiv.children[0]);
+                }
+            }
+
+            function updateWindowBadge() {
+                let stackStr = '[ ';
+                for (let i = 0; i < currentStack.length; i++) {
+                    stackStr += currentStack[i];
+                    if (i < currentStack.length - 1) stackStr += ' → ';
+                }
+                stackStr += ' ]';
+                badge.textContent = stackStr;
+            }
+
+            // open second window (add window 2 if not present)
+            function openWindow2() {
+                if (!currentStack.includes(2)) {
+                    currentStack.push(2);
+                    addAppLog('📂 window 2 opened (stack: ' + currentStack.join('→') + ')');
+                    addEspLog('🖥️ display: switched to window 2');
+                } else {
+                    addAppLog('⚠️ window 2 already in stack');
+                }
+                updateWindowBadge();
+            }
+
+            // close second window / go back to window 1
+            function closeToWindow1() {
+                while (currentStack.length > 1 && currentStack[currentStack.length-1] !== 1) {
+                    let removed = currentStack.pop();
+                    addAppLog('🗑️ closing window ' + removed + ', now → ' + currentStack.join('→'));
+                    addEspLog('🔙 display returns to window ' + currentStack[currentStack.length-1]);
+                }
+                // if still has more than 1 but last is 1? we ensure only one 1 at bottom
+                if (currentStack.length > 1 && currentStack[currentStack.length-1] === 1) {
+                    // remove duplicate 1? we keep unique stack representation (but we like stack with 1 at base only)
+                    while (currentStack.length > 1 && currentStack[0] === 1 && currentStack[1] === 1) {
+                        currentStack.splice(1,1);
+                    }
+                }
+                // ensure at least window 1
+                if (currentStack.length === 0) currentStack = [1];
+                if (currentStack[0] !== 1) currentStack.unshift(1);
+                updateWindowBadge();
+            }
+
+            // down back (special: go to previous window if exists)
+            function downBack() {
+                if (currentStack.length > 1) {
+                    let popped = currentStack.pop();
+                    addAppLog('⤓ DOWN BACK: from ' + popped + ' to ' + currentStack[currentStack.length-1]);
+                    addEspLog('⏪ display pop, now showing win ' + currentStack[currentStack.length-1]);
+                } else {
+                    addAppLog('⛔ already at base window (cannot go back)');
+                    addEspLog('base window, ignore down back');
+                }
+                updateWindowBadge();
+            }
+
+            // ---- navigation buttons logs ----
+            function handleNav(action) {
+                addAppLog(`🎮 ${action} pressed`);
+                addEspLog(`🔧 processing ${action} event`);
+
+                // tiny extra simulation: random sensor read
+                if (Math.random() > 0.6) {
+                    addEspLog(`📊 sensor ADC: ${Math.floor(Math.random()*4095)}`);
+                }
+            }
+
+            // ---- connect chip animation ----
+            const wifiChip = document.getElementById('wifiChip');
+            const bleChip = document.getElementById('bleChip');
+            const appChip = document.getElementById('appChip');
+            // Set active all (connected)
+            wifiChip.classList.add('active');
+            bleChip.classList.add('active');
+            appChip.classList.add('active');
+
+            // Buttons listeners
+            document.getElementById('btnUp').addEventListener('click', () => handleNav('UP'));
+            document.getElementById('btnDown').addEventListener('click', () => handleNav('DOWN'));
+            document.getElementById('btnLeft').addEventListener('click', () => handleNav('LEFT'));
+            document.getElementById('btnRight').addEventListener('click', () => handleNav('RIGHT'));
+            document.getElementById('btnBack').addEventListener('click', () => handleNav('BACK (←)'));
+
+            // Down back specific
+            document.getElementById('btnDownBack').addEventListener('click', () => {
+                handleNav('DOWN BACK');
+                downBack();
+            });
+
+            // Window open/close
+            document.getElementById('btnOpenWin').addEventListener('click', () => {
+                handleNav('OPEN WINDOW 2');
+                openWindow2();
+            });
+
+            document.getElementById('btnCloseWin').addEventListener('click', () => {
+                handleNav('CLOSE → WINDOW 1');
+                closeToWindow1();
+            });
+
+            // add extra simulation: random BLE / wifi noise
+            setInterval(() => {
+                // simulate occasional log from ESP
+                let r = Math.random();
+                if (r < 0.3) {
+                    addEspLog(`🔋 heap: ${Math.floor(150000 + Math.random()*20000)} free`);
+                }
+                if (r < 0.15) {
+                    addAppLog(`📶 BLE RSSI: -${Math.floor(40 + Math.random()*30)} dBm`);
+                }
+            }, 8000);
+
+            // small intro log to show connection
+            window.addEventListener('load', () => {
+                addAppLog('✅ controller ready · CREATED BY PRIYANSH');
+                addEspLog('⚙️ ESP32 all models · display driver NEON');
+                updateWindowBadge();
+            });
+
+            // also pressing any button add to log (already)
+        })();
+    </script>
+</body>
+  </html>
